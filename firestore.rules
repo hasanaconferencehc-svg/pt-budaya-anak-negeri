@@ -1,0 +1,325 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSafeUrl(val) {
+      return val is string && val.size() >= 2 && val.size() <= 600 && val.matches('^(https?://|/).+');
+    }
+
+    function isStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email == 'hasanaconference.hc@gmail.com' ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'brandName', 'bannerSubtitle', 'heroGradientTitle', 'heroMainTitle',
+          'whatsappNumber', 'emailPrimary', 'address', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brandName', 'bannerSubtitle', 'tagline',
+          'heroEyebrowLeft', 'heroEyebrowRight', 'heroGradientTitle', 'heroMainTitle', 'heroDescription',
+          'collabTitle', 'collabDescription', 'collabPoint1', 'collabPoint2', 'collabPoint3',
+          'ctaPrimaryLabel', 'ctaSecondaryLabel',
+          'stat1Value', 'stat1Label', 'stat2Value', 'stat2Label',
+          'stat3Value', 'stat3Label', 'stat4Value', 'stat4Label',
+          'whatsappNumber', 'whatsappDisplay', 'phone', 'emailPrimary', 'emailSecondary', 'address',
+          'director', 'commissioner', 'capital', 'foundedDate',
+          'mapQuery', 'defaultTheme', 'showFloatingWhatsapp', 'updatedAt'
+        ]) &&
+        data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 120 &&
+        data.bannerSubtitle is string && data.bannerSubtitle.size() >= 5 && data.bannerSubtitle.size() <= 300 &&
+        (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 120)) &&
+        (!('heroEyebrowLeft' in data) || (data.heroEyebrowLeft is string && data.heroEyebrowLeft.size() <= 140)) &&
+        (!('heroEyebrowRight' in data) || (data.heroEyebrowRight is string && data.heroEyebrowRight.size() <= 140)) &&
+        data.heroGradientTitle is string && data.heroGradientTitle.size() <= 120 &&
+        data.heroMainTitle is string && data.heroMainTitle.size() <= 220 &&
+        (!('heroDescription' in data) || (data.heroDescription is string && data.heroDescription.size() <= 800)) &&
+        (!('collabTitle' in data) || (data.collabTitle is string && data.collabTitle.size() <= 180)) &&
+        (!('collabDescription' in data) || (data.collabDescription is string && data.collabDescription.size() <= 600)) &&
+        (!('collabPoint1' in data) || (data.collabPoint1 is string && data.collabPoint1.size() <= 100)) &&
+        (!('collabPoint2' in data) || (data.collabPoint2 is string && data.collabPoint2.size() <= 100)) &&
+        (!('collabPoint3' in data) || (data.collabPoint3 is string && data.collabPoint3.size() <= 100)) &&
+        (!('ctaPrimaryLabel' in data) || (data.ctaPrimaryLabel is string && data.ctaPrimaryLabel.size() <= 80)) &&
+        (!('ctaSecondaryLabel' in data) || (data.ctaSecondaryLabel is string && data.ctaSecondaryLabel.size() <= 80)) &&
+        (!('stat1Value' in data) || (data.stat1Value is string && data.stat1Value.size() <= 40)) &&
+        (!('stat1Label' in data) || (data.stat1Label is string && data.stat1Label.size() <= 100)) &&
+        (!('stat2Value' in data) || (data.stat2Value is string && data.stat2Value.size() <= 40)) &&
+        (!('stat2Label' in data) || (data.stat2Label is string && data.stat2Label.size() <= 100)) &&
+        (!('stat3Value' in data) || (data.stat3Value is string && data.stat3Value.size() <= 40)) &&
+        (!('stat3Label' in data) || (data.stat3Label is string && data.stat3Label.size() <= 100)) &&
+        (!('stat4Value' in data) || (data.stat4Value is string && data.stat4Value.size() <= 40)) &&
+        (!('stat4Label' in data) || (data.stat4Label is string && data.stat4Label.size() <= 100)) &&
+        data.whatsappNumber is string && data.whatsappNumber.size() >= 8 && data.whatsappNumber.size() <= 20 &&
+        data.whatsappNumber.matches('^[0-9]{8,16}$') &&
+        (!('whatsappDisplay' in data) || (data.whatsappDisplay is string && data.whatsappDisplay.size() <= 30)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+        data.emailPrimary is string && data.emailPrimary.size() <= 120 &&
+        (!('emailSecondary' in data) || (data.emailSecondary is string && data.emailSecondary.size() <= 120)) &&
+        data.address is string && data.address.size() <= 300 &&
+        (!('director' in data) || (data.director is string && data.director.size() <= 120)) &&
+        (!('commissioner' in data) || (data.commissioner is string && data.commissioner.size() <= 120)) &&
+        (!('capital' in data) || (data.capital is string && data.capital.size() <= 80)) &&
+        (!('foundedDate' in data) || (data.foundedDate is string && data.foundedDate.size() <= 60)) &&
+        (!('mapQuery' in data) || (data.mapQuery is string && data.mapQuery.size() <= 240)) &&
+        (!('defaultTheme' in data) || (data.defaultTheme in ['light', 'dark'])) &&
+        (!('showFloatingWhatsapp' in data) || (data.showFloatingWhatsapp is bool)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidServiceItem(data) {
+      return data.keys().hasAll(['code', 'category', 'title', 'summary', 'highlights', 'order', 'updatedAt']) &&
+        data.keys().hasOnly(['code', 'category', 'title', 'summary', 'highlights', 'order', 'updatedAt']) &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 16 &&
+        data.category in ['MICE & Korporat', 'Konser & Festival', 'Produksi & Multimedia'] &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 150 &&
+        data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 600 &&
+        isStringList(data.highlights, 10) &&
+        data.order is number &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioItem(data) {
+      return data.keys().hasAll(['title', 'client', 'location', 'year', 'category', 'image', 'description', 'showInHero', 'order', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'client', 'location', 'year', 'category', 'scale', 'image', 'gallery', 'description', 'deliverables', 'showInHero', 'order', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 180 &&
+        data.client is string && data.client.size() <= 180 &&
+        data.location is string && data.location.size() <= 150 &&
+        data.year is string && data.year.size() <= 20 &&
+        data.category in ['Festival & Hiburan', 'MICE & Pemerintahan', 'Produksi & Teknis'] &&
+        (!('scale' in data) || (data.scale is string && data.scale.size() <= 180)) &&
+        isSafeUrl(data.image) &&
+        (!('gallery' in data) || isStringList(data.gallery, 10)) &&
+        data.description is string && data.description.size() <= 1200 &&
+        (!('deliverables' in data) || isStringList(data.deliverables, 12)) &&
+        data.showInHero is bool &&
+        data.order is number &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLegalRecord(data) {
+      return data.keys().hasAll(['label', 'value', 'detail', 'copyable', 'order', 'updatedAt']) &&
+        data.keys().hasOnly(['label', 'value', 'detail', 'copyable', 'order', 'updatedAt']) &&
+        data.label is string && data.label.size() >= 2 && data.label.size() <= 150 &&
+        data.value is string && data.value.size() >= 2 && data.value.size() <= 180 &&
+        data.detail is string && data.detail.size() <= 400 &&
+        data.copyable is bool &&
+        data.order is number &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidKbliItem(data) {
+      return data.keys().hasAll(['code', 'title', 'group', 'risk', 'status', 'updatedAt']) &&
+        data.keys().hasOnly(['code', 'title', 'group', 'risk', 'status', 'updatedAt']) &&
+        data.code is string && data.code.size() >= 4 && data.code.size() <= 12 && data.code.matches('^[0-9]{4,10}$') &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 240 &&
+        data.group in ['EO, MICE & Kreatif', 'IT & Penunjang', 'Perdagangan & Boga'] &&
+        data.risk is string && data.risk.size() <= 60 &&
+        data.status is string && data.status.size() <= 120 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOfficialDocument(data) {
+      return data.keys().hasAll(['title', 'subtitle', 'meta', 'url', 'fileName', 'highlights', 'hasPrivacyNotice', 'order', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'subtitle', 'meta', 'url', 'fileName', 'highlights', 'hasPrivacyNotice', 'order', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 180 &&
+        data.subtitle is string && data.subtitle.size() <= 300 &&
+        data.meta is string && data.meta.size() <= 150 &&
+        isSafeUrl(data.url) &&
+        data.fileName is string && data.fileName.size() <= 180 &&
+        isStringList(data.highlights, 10) &&
+        data.hasPrivacyNotice is bool &&
+        data.order is number &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMapPin(data) {
+      return data.keys().hasAll(['title', 'category', 'address', 'lat', 'lng', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'category', 'address', 'placeId', 'lat', 'lng', 'notes', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.category in ['Kantor Pusat', 'Lokasi Event', 'Mitra Venue'] &&
+        data.address is string && data.address.size() <= 300 &&
+        (!('placeId' in data) || (data.placeId is string && data.placeId.size() <= 160)) &&
+        data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+        data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNewsArticle(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'category', 'cityDateline', 'author', 'summary',
+          'content', 'coverImage', 'publishedDate', 'readMinutes',
+          'isHeadline', 'status', 'order', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'slug', 'category', 'cityDateline', 'author', 'summary',
+          'content', 'coverImage', 'imageCaption', 'publishedDate', 'readMinutes',
+          'isHeadline', 'status', 'tags', 'order', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 5 && data.title.size() <= 200 &&
+        data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 180 && data.slug.matches('^[a-z0-9-]+$') &&
+        data.category in ['Nasional', 'MICE & Korporat', 'Festival & Budaya', 'Rilis Resmi', 'Liputan Daerah'] &&
+        data.cityDateline is string && data.cityDateline.size() >= 2 && data.cityDateline.size() <= 100 &&
+        data.author is string && data.author.size() >= 2 && data.author.size() <= 120 &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 600 &&
+        data.content is string && data.content.size() >= 20 && data.content.size() <= 12000 &&
+        isSafeUrl(data.coverImage) &&
+        (!('imageCaption' in data) || (data.imageCaption is string && data.imageCaption.size() <= 260)) &&
+        data.publishedDate is string && data.publishedDate.size() >= 4 && data.publishedDate.size() <= 60 &&
+        data.readMinutes is number && data.readMinutes >= 1 && data.readMinutes <= 60 &&
+        data.isHeadline is bool &&
+        data.status in ['terbit', 'draf'] &&
+        (!('tags' in data) || isStringList(data.tags, 6)) &&
+        data.order is number &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClientMessage(data) {
+      return data.keys().hasAll(['picName', 'organization', 'contact', 'eventType', 'status', 'source', 'createdAt']) &&
+        data.keys().hasOnly(['picName', 'organization', 'contact', 'eventType', 'scale', 'location', 'targetDate', 'needs', 'notes', 'status', 'source', 'createdAt']) &&
+        data.picName is string && data.picName.size() >= 2 && data.picName.size() <= 120 &&
+        data.organization is string && data.organization.size() >= 2 && data.organization.size() <= 160 &&
+        data.contact is string && data.contact.size() >= 3 && data.contact.size() <= 160 &&
+        data.eventType is string && data.eventType.size() <= 120 &&
+        (!('scale' in data) || (data.scale is string && data.scale.size() <= 120)) &&
+        (!('location' in data) || (data.location is string && data.location.size() <= 160)) &&
+        (!('targetDate' in data) || (data.targetDate is string && data.targetDate.size() <= 80)) &&
+        (!('needs' in data) || isStringList(data.needs, 12)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
+        data.status in ['baru', 'diproses', 'selesai'] &&
+        data.source in ['brief_modal', 'kontak_cepat'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'displayName', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() <= 140 &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        data.role in ['owner', 'admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /site_content/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if false;
+      allow create: if isValidId(docId) && isAdmin() && isValidSiteContent(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(docId) && isAdmin() && isValidSiteContent(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isValidId(serviceId) && isAdmin() && isValidServiceItem(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(serviceId) && isAdmin() && isValidServiceItem(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    match /portfolio/{portfolioId} {
+      allow get: if isValidId(portfolioId);
+      allow list: if true;
+      allow create: if isValidId(portfolioId) && isAdmin() && isValidPortfolioItem(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(portfolioId) && isAdmin() && isValidPortfolioItem(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(portfolioId) && isAdmin();
+    }
+
+    match /legal_records/{recordId} {
+      allow get: if isValidId(recordId);
+      allow list: if true;
+      allow create: if isValidId(recordId) && isAdmin() && isValidLegalRecord(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(recordId) && isAdmin() && isValidLegalRecord(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(recordId) && isAdmin();
+    }
+
+    match /kbli_items/{kbliId} {
+      allow get: if isValidId(kbliId);
+      allow list: if true;
+      allow create: if isValidId(kbliId) && isAdmin() && isValidKbliItem(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(kbliId) && isAdmin() && isValidKbliItem(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(kbliId) && isAdmin();
+    }
+
+    match /documents/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if true;
+      allow create: if isValidId(docId) && isAdmin() && isValidOfficialDocument(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(docId) && isAdmin() && isValidOfficialDocument(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    match /map_pins/{pinId} {
+      allow get: if isValidId(pinId);
+      allow list: if true;
+      allow create: if isValidId(pinId) && isAdmin() && isValidMapPin(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(pinId) && isAdmin() && isValidMapPin(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(pinId) && isAdmin();
+    }
+
+    // BERITA SATU INDONESIA — National Online Media Newsroom
+    match /news_articles/{articleId} {
+      allow get: if isValidId(articleId) && (existing().status == 'terbit' || isAdmin());
+      allow list: if resource.data.status == 'terbit' || isAdmin();
+      allow create: if isValidId(articleId) && isAdmin() && isValidNewsArticle(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(articleId) && isAdmin() && isValidNewsArticle(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(articleId) && isAdmin();
+    }
+
+    // Strict PII Isolation for Client Inquiries
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) &&
+        isValidClientMessage(incoming()) &&
+        incoming().status == 'baru' &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(messageId) &&
+        isAdmin() &&
+        isValidClientMessage(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isSignedIn() && request.auth.uid == uid));
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(uid) && isAdmin() && uid != request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-brand-script {
+  font-family: 'Mystery Quest', 'Plus Jakarta Sans', cursive;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.font-editorial-serif {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+.font-editorial-body {
+  font-family: 'Lora', Georgia, 'Times New Roman', serif;
+}
+
+/* Soft pastel multi-tone top banner matching reference screenshot */
+.ban-top-banner {
+  background:
+    radial-gradient(circle at 14% 25%, rgba(214, 193, 248, 0.85), transparent 52%),
+    radial-gradient(circle at 52% 15%, rgba(206, 232, 253, 0.85), transparent 55%),
+    radial-gradient(circle at 86% 65%, rgba(218, 241, 214, 0.85), transparent 52%),
+    linear-gradient(125deg, #ebe3fb 0%, #e7f1fd 50%, #edf7eb 100%);
+}
+
+.dark .ban-top-banner {
+  background:
+    radial-gradient(circle at 14% 25%, rgba(111, 34, 130, 0.35), transparent 52%),
+    radial-gradient(circle at 52% 15%, rgba(28, 133, 199, 0.22), transparent 55%),
+    radial-gradient(circle at 86% 65%, rgba(34, 197, 94, 0.16), transparent 52%),
+    linear-gradient(125deg, #151225 0%, #101829 50%, #111c18 100%);
+}
+
+/* Main page pastel canvas matching reference screenshot */
+.ban-page-canvas {
+  background:
+    radial-gradient(circle at 10% 10%, rgba(224, 206, 250, 0.65), transparent 45%),
+    radial-gradient(circle at 88% 18%, rgba(201, 231, 250, 0.72), transparent 45%),
+    radial-gradient(circle at 20% 70%, rgba(219, 240, 217, 0.6), transparent 50%),
+    radial-gradient(circle at 82% 85%, rgba(235, 221, 252, 0.58), transparent 48%),
+    linear-gradient(180deg, #f1eefb 0%, #eef4fc 45%, #f2f7f0 100%);
+}
+
+.dark .ban-page-canvas {
+  background:
+    radial-gradient(circle at 10% 10%, rgba(126, 34, 206, 0.14), transparent 45%),
+    radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.12), transparent 45%),
+    radial-gradient(circle at 20% 70%, rgba(34, 197, 94, 0.08), transparent 50%),
+    linear-gradient(180deg, #0c0b14 0%, #0f1320 55%, #0c1214 100%);
+}
+
+/* Repeating diagonal brand watermark matching reference screenshot */
+.ban-watermark-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='210' viewBox='0 0 380 210'%3E%3Cg transform='translate(190 105) rotate(-14) translate(-165 -38)' opacity='0.065'%3E%3Cpath d='M52 34 C34 15, 6 20, 8 36 C10 50, 34 52, 52 44 Z' fill='%236f2282'/%3E%3Cpath d='M57 28 C53 6, 65 0, 69 12 C72 21, 66 32, 59 35 Z' fill='%23e53924'/%3E%3Cpath d='M65 36 C77 24, 88 29, 82 39 C78 46, 67 45, 63 40 Z' fill='%23f5a623'/%3E%3Cpath d='M62 46 C75 49, 82 66, 70 70 C62 72, 57 57, 59 48 Z' fill='%237cc043'/%3E%3Cpath d='M54 49 C51 70, 34 86, 26 78 C20 71, 37 52, 50 47 Z' fill='%231b9ad6'/%3E%3Ctext x='98' y='46' font-family='Georgia, serif' font-size='21' font-weight='700' fill='%236f2282'%3EPT. Budaya Anak Negeri%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 380px 210px;
+}
+
+.dark .ban-watermark-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='210' viewBox='0 0 380 210'%3E%3Cg transform='translate(190 105) rotate(-14) translate(-165 -38)' opacity='0.04'%3E%3Cpath d='M52 34 C34 15, 6 20, 8 36 C10 50, 34 52, 52 44 Z' fill='%23c084fc'/%3E%3Cpath d='M57 28 C53 6, 65 0, 69 12 C72 21, 66 32, 59 35 Z' fill='%23f87171'/%3E%3Cpath d='M65 36 C77 24, 88 29, 82 39 C78 46, 67 45, 63 40 Z' fill='%23fbbf24'/%3E%3Cpath d='M62 46 C75 49, 82 66, 70 70 C62 72, 57 57, 59 48 Z' fill='%234ade80'/%3E%3Cpath d='M54 49 C51 70, 34 86, 26 78 C20 71, 37 52, 50 47 Z' fill='%2338bdf8'/%3E%3Ctext x='98' y='46' font-family='Georgia, serif' font-size='21' font-weight='700' fill='%23c084fc'%3EPT. Budaya Anak Negeri%3C/text%3E%3C/g%3E%3C/svg%3E");
+}

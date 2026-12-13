@@ -1,0 +1,268 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Konten beranda yang dapat diedit oleh pemilik web serta pengaturan umum situs.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "bannerSubtitle": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "tagline": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "heroEyebrowLeft": { "type": "string", "maxLength": 140 },
+        "heroEyebrowRight": { "type": "string", "maxLength": 140 },
+        "heroGradientTitle": { "type": "string", "maxLength": 120 },
+        "heroMainTitle": { "type": "string", "maxLength": 220 },
+        "heroDescription": { "type": "string", "maxLength": 800 },
+        "collabTitle": { "type": "string", "maxLength": 180 },
+        "collabDescription": { "type": "string", "maxLength": 600 },
+        "collabPoint1": { "type": "string", "maxLength": 100 },
+        "collabPoint2": { "type": "string", "maxLength": 100 },
+        "collabPoint3": { "type": "string", "maxLength": 100 },
+        "ctaPrimaryLabel": { "type": "string", "maxLength": 80 },
+        "ctaSecondaryLabel": { "type": "string", "maxLength": 80 },
+        "stat1Value": { "type": "string", "maxLength": 40 },
+        "stat1Label": { "type": "string", "maxLength": 100 },
+        "stat2Value": { "type": "string", "maxLength": 40 },
+        "stat2Label": { "type": "string", "maxLength": 100 },
+        "stat3Value": { "type": "string", "maxLength": 40 },
+        "stat3Label": { "type": "string", "maxLength": 100 },
+        "stat4Value": { "type": "string", "maxLength": 40 },
+        "stat4Label": { "type": "string", "maxLength": 100 },
+        "whatsappNumber": { "type": "string", "pattern": "^[0-9]{8,16}$", "maxLength": 20 },
+        "whatsappDisplay": { "type": "string", "maxLength": 30 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "emailPrimary": { "type": "string", "format": "email", "maxLength": 120 },
+        "emailSecondary": { "type": "string", "format": "email", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 300 },
+        "director": { "type": "string", "maxLength": 120 },
+        "commissioner": { "type": "string", "maxLength": 120 },
+        "capital": { "type": "string", "maxLength": 80 },
+        "foundedDate": { "type": "string", "maxLength": 60 },
+        "mapQuery": { "type": "string", "maxLength": 240 },
+        "defaultTheme": { "type": "string", "enum": ["light", "dark"] },
+        "showFloatingWhatsapp": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "bannerSubtitle",
+        "heroGradientTitle",
+        "heroMainTitle",
+        "whatsappNumber",
+        "emailPrimary",
+        "address",
+        "updatedAt"
+      ]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Item layanan Event Organizer, MICE, dan produksi acara.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 16 },
+        "category": { "type": "string", "enum": ["MICE & Korporat", "Konser & Festival", "Produksi & Multimedia"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "summary": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "highlights": { "type": "array" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "category", "title", "summary", "highlights", "order", "updatedAt"]
+    },
+    "PortfolioItem": {
+      "title": "PortfolioItem",
+      "description": "Dokumentasi foto dan studi kasus acara PT. Budaya Anak Negeri.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "client": { "type": "string", "maxLength": 180 },
+        "location": { "type": "string", "maxLength": 150 },
+        "year": { "type": "string", "maxLength": 20 },
+        "category": { "type": "string", "enum": ["Festival & Hiburan", "MICE & Pemerintahan", "Produksi & Teknis"] },
+        "scale": { "type": "string", "maxLength": 180 },
+        "image": { "type": "string", "maxLength": 500 },
+        "gallery": { "type": "array" },
+        "description": { "type": "string", "maxLength": 1200 },
+        "deliverables": { "type": "array" },
+        "showInHero": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "client", "location", "year", "category", "image", "description", "showInHero", "order", "updatedAt"]
+    },
+    "LegalRecord": {
+      "title": "LegalRecord",
+      "description": "Data izin usaha dan legalitas perusahaan.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "value": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "detail": { "type": "string", "maxLength": 400 },
+        "copyable": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "value", "detail", "copyable", "order", "updatedAt"]
+    },
+    "KbliItem": {
+      "title": "KbliItem",
+      "description": "Klasifikasi Baku Lapangan Usaha Indonesia (KBLI) perusahaan.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "pattern": "^[0-9]{4,10}$", "maxLength": 12 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "group": { "type": "string", "enum": ["EO, MICE & Kreatif", "IT & Penunjang", "Perdagangan & Boga"] },
+        "risk": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "title", "group", "risk", "status", "updatedAt"]
+    },
+    "OfficialDocument": {
+      "title": "OfficialDocument",
+      "description": "File dokumen resmi perusahaan (Company Profile, NIB, Legalitas, Proposal).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "meta": { "type": "string", "maxLength": 150 },
+        "url": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "fileName": { "type": "string", "maxLength": 180 },
+        "highlights": { "type": "array" },
+        "hasPrivacyNotice": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subtitle", "meta", "url", "fileName", "highlights", "hasPrivacyNotice", "order", "updatedAt"]
+    },
+    "MapPin": {
+      "title": "MapPin",
+      "description": "Titik lokasi kantor atau venue acara pada peta Google Maps.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Kantor Pusat", "Lokasi Event", "Mitra Venue"] },
+        "address": { "type": "string", "maxLength": 300 },
+        "placeId": { "type": "string", "maxLength": 160 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "address", "lat", "lng", "updatedAt"]
+    },
+    "ClientMessage": {
+      "title": "ClientMessage",
+      "description": "Pesan kerja sama dan brief event dari calon klien.",
+      "type": "object",
+      "properties": {
+        "picName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "organization": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "contact": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "eventType": { "type": "string", "maxLength": 120 },
+        "scale": { "type": "string", "maxLength": 120 },
+        "location": { "type": "string", "maxLength": 160 },
+        "targetDate": { "type": "string", "maxLength": 80 },
+        "needs": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["baru", "diproses", "selesai"] },
+        "source": { "type": "string", "enum": ["brief_modal", "kontak_cepat"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["picName", "organization", "contact", "eventType", "status", "source", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar UID pemilik web terverifikasi.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 140 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Artikel berita nasional dan rilis resmi media online NUSANTARA SATU NEGERI oleh PT. Budaya Anak Negeri.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "slug": { "type": "string", "pattern": "^[a-z0-9-]+$", "minLength": 3, "maxLength": 180 },
+        "category": { "type": "string", "enum": ["Nasional", "MICE & Korporat", "Festival & Budaya", "Rilis Resmi", "Liputan Daerah"] },
+        "cityDateline": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "author": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "content": { "type": "string", "minLength": 20, "maxLength": 12000 },
+        "coverImage": { "type": "string", "maxLength": 600 },
+        "imageCaption": { "type": "string", "maxLength": 260 },
+        "publishedDate": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "readMinutes": { "type": "number" },
+        "isHeadline": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["terbit", "draf"] },
+        "tags": { "type": "array" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "slug",
+        "category",
+        "cityDateline",
+        "author",
+        "summary",
+        "content",
+        "coverImage",
+        "publishedDate",
+        "readMinutes",
+        "isHeadline",
+        "status",
+        "order",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Pengaturan web dan konten beranda utama (docId: main)."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Daftar layanan yang tampil di bagian Layanan."
+    },
+    "/portfolio/{portfolioId}": {
+      "schema": { "$ref": "#/entities/PortfolioItem" },
+      "description": "Daftar portofolio dan foto acara."
+    },
+    "/legal_records/{recordId}": {
+      "schema": { "$ref": "#/entities/LegalRecord" },
+      "description": "Daftar izin usaha dan identitas legalitas perusahaan."
+    },
+    "/kbli_items/{kbliId}": {
+      "schema": { "$ref": "#/entities/KbliItem" },
+      "description": "Daftar kode KBLI resmi perusahaan."
+    },
+    "/documents/{docId}": {
+      "schema": { "$ref": "#/entities/OfficialDocument" },
+      "description": "Daftar file dokumen resmi perusahaan."
+    },
+    "/map_pins/{pinId}": {
+      "schema": { "$ref": "#/entities/MapPin" },
+      "description": "Penanda lokasi kantor dan venue acara untuk fitur Google Maps."
+    },
+    "/news_articles/{articleId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "Artikel berita dan rilis resmi media online NUSANTARA SATU NEGERI."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ClientMessage" },
+      "description": "Kotak masuk pesan dan brief kerja sama dari calon klien (khusus pemilik web)."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Daftar akun pengelola/pemilik web."
+    }
+  }
+}
